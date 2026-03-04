@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python strategies.py)",
+      "Bash(python -c \"\nimport re\nwith open\\(''strategies.py'', ''r'', encoding=''utf-8''\\) as f:\n    content = f.read\\(\\)\n\n# Replace emojis with text equivalents\nreplacements = {\n    ''⚠'': ''[!]'',\n    ''✓'': ''[OK]'',\n    ''🥇'': ''#1'',\n    ''🥈'': ''#2'', \n    ''🥉'': ''#3'',\n    ''✅'': ''[v]'',\n    ''❌'': ''[x]'',\n    ''📈'': '''',\n    ''📉'': '''',\n    ''⭐'': ''*'',\n    ''✨'': '''',\n    ''🛡️'': '''',\n}\n\nfor emoji, replacement in replacements.items\\(\\):\n    content = content.replace\\(emoji, replacement\\)\n\nwith open\\(''strategies.py'', ''w'', encoding=''utf-8''\\) as f:\n    f.write\\(content\\)\n\nprint\\(''Emojis replaced successfully''\\)\n\")",
+      "Bash(python:*)"
+    ]
+  }
+}
