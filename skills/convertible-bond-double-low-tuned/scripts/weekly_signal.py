@@ -1,70 +1,162 @@
-"""Weekly signal generator: prints the target portfolio and the trade list.
+#!/usr/bin/env python3
+"""Weekly signal generator — akshare data source (default).
 
-Usage:  python3 weekly_signal.py [--n 10]
-Reads the local cache in ./data (run download_data.py first to refresh).
+Data sources (no API token needed):
+  - bond_zh_cov          (Eastmoney): price, conversion premium, issue size, list date
+  - bond_cb_redeem_jsl   (Jisilu):    maturity, redemption status, last trading day
+  - bond_zh_hs_cov_daily (Sina):      4-week momentum
+
+Usage:
+  python3 weekly_signal.py [--n 5] [--max-price 140] [--min-mom -0.10]
+                           [--min-maturity-days 365] [--include-st] [--all]
 """
-import sys, argparse
+import os, sys, json, argparse
+import numpy as np
 import pandas as pd
-import quantlib as q
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUTDIR = os.path.join(os.path.dirname(HERE), "data_summary")
+os.makedirs(OUTDIR, exist_ok=True)
+
+
+def fetch_snapshot(momentum=True, verbose=True):
+    import akshare as ak
+
+    redeem = ak.bond_cb_redeem_jsl()
+    cov = ak.bond_zh_cov()
+    redeem = redeem.copy()
+    cov = cov.copy()
+    redeem["code"] = redeem["代码"].astype(str).str.zfill(6)
+    cov["code"] = cov["债券代码"].astype(str).str.zfill(6)
+    m = redeem.merge(
+        cov[["code", "债券简称", "正股简称", "债现价", "转股溢价率", "转股价值",
+             "发行规模", "上市时间", "信用评级", "转股价"]],
+        on="code", how="left", suffixes=("", "_em"))
+
+    # as-of date: latest Sina trading day of a few sample bonds
+    asof = None
+    if momentum:
+        try:
+            sample = m[m["债现价"].notna()]["code"].head(5)
+            for c in sample:
+                sym = ("sh" if c.startswith("11") else "sz") + c
+                d = ak.bond_zh_hs_cov_daily(symbol=sym)
+                if len(d):
+                    asof = d["date"].iloc[-1]
+                    break
+        except Exception:
+            pass
+    momentum_asof = asof
+    asof = pd.Timestamp.today().normalize()
+
+    m["price"] = pd.to_numeric(m["债现价"], errors="coerce")
+    m["premium"] = pd.to_numeric(m["转股溢价率"], errors="coerce")
+    m["issue_size"] = pd.to_numeric(m["发行规模"], errors="coerce")
+    m["maturity"] = pd.to_datetime(m["到期日"], errors="coerce")
+    m["last_trade"] = pd.to_datetime(m["最后交易日"], errors="coerce")
+    m["list_dt"] = pd.to_datetime(m["上市时间"], errors="coerce")
+    m["days_to_mat"] = (m["maturity"] - asof).dt.days
+    m["listed_days"] = (asof - m["list_dt"]).dt.days
+    m["stk"] = m["正股简称"].fillna(m.get("正股简称_em", ""))
+    m["is_st"] = m["stk"].astype(str).str.contains("ST")
+    m["redeem"] = m["强赎状态"].astype(str).str.contains("已公告强赎")
+
+    # 4-week momentum from Sina daily
+    m["mom4"] = np.nan
+    if momentum:
+        cand = m[(m["price"] >= 80) & (m["price"] <= 160) & (m["premium"] > -50)
+                 & (m["premium"] < 200)]
+        vals = []
+        for i, (_, x) in enumerate(cand.iterrows()):
+            code = x["code"]
+            sym = ("sh" if code.startswith("11") else "sz") + code
+            mom = np.nan
+            try:
+                d = ak.bond_zh_hs_cov_daily(symbol=sym)
+                d = d.tail(21)
+                if len(d) >= 21:
+                    mom = float(d["close"].iloc[-1] / d["close"].iloc[-21] - 1)
+            except Exception:
+                pass
+            vals.append((code, mom))
+            if verbose and i % 30 == 0:
+                print("momentum %d/%d" % (i, len(cand)), flush=True)
+        mm = dict(vals)
+        m["mom4"] = m["code"].map(mm)
+    m["asof"] = asof.strftime("%Y%m%d")
+    m.attrs["momentum_asof"] = str(momentum_asof)
+    return m
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=10)
-    ap.add_argument("--max-price", type=float, default=140.0,
-                    help="价格上限（调优后推荐 140；原基准 150）")
-    ap.add_argument("--min-mom", type=float, default=-0.10,
-                    help="4 周动量下限（默认 -0.10）")
-    ap.add_argument("--min-maturity-days", type=int, default=365,
-                    help="剩余期限下限，天（默认 365；0 表示不过滤）")
-    ap.add_argument("--include-st", action="store_true",
-                    help="默认剔除正股为 ST/*ST 的转债；加此参数则保留")
-    ap.add_argument("--date", type=str, default=None, help="signal date YYYYMMDD (default: latest)")
+    ap.add_argument("--n", type=int, default=5)
+    ap.add_argument("--max-price", type=float, default=140.0)
+    ap.add_argument("--min-mom", type=float, default=-0.10)
+    ap.add_argument("--min-maturity-days", type=int, default=365)
+    ap.add_argument("--include-st", action="store_true")
+    ap.add_argument("--no-momentum", action="store_true", help="skip Sina daily momentum fetch")
+    ap.add_argument("--all", action="store_true", help="print all candidates")
     args = ap.parse_args()
 
-    p = q.load_panel(); b = q.load_basic(); c = q.load_calls()
-    dates = sorted(p["trade_date"].unique())
-    df = q.build_universe(p, b, dates, c)
-    px = df.pivot_table(index="trade_date", columns="ts_code", values="close", aggfunc="last").reindex(dates)
-    df["mom4"] = px.pct_change(4).stack().reindex(df.set_index(["trade_date", "ts_code"]).index).values
-    df["score"] = df["close"] + df["premium"] + 1.0 * df["issue_size"]
+    m = fetch_snapshot(momentum=not args.no_momentum)
+    asof = m["asof"].iloc[0]
 
-    rules = dict(n_hold=args.n, min_price=80, max_price=args.max_price, min_listed_days=30,
-                 min_size=0.3, delist_buffer=10, max_size=5.0, min_mom=args.min_mom)
-    mat = b.set_index("ts_code")["maturity_date"]
-    stk = b.set_index("ts_code")["stk_short_name"]
-    def select(date, n=None):
-        snap = df[df.trade_date == date].copy()
-        m = q.eligible(snap, rules)
-        if not args.include_st:
-            m &= ~snap["ts_code"].map(stk).fillna("").astype(str).str.contains("ST")
-        if args.min_maturity_days > 0:
-            md = pd.to_datetime(snap["ts_code"].map(mat), format="%Y%m%d", errors="coerce")
-            td = pd.to_datetime(snap["trade_date"], format="%Y%m%d", errors="coerce")
-            m &= (md - td).dt.days > args.min_maturity_days
-        return snap[m].sort_values("score").copy()
+    ok = ((m["price"] >= 80) & (m["price"] <= args.max_price)
+          & (m["premium"] > -50) & (m["premium"] < 200)
+          & (m["issue_size"] >= 0.3) & (m["issue_size"] <= 5.0)
+          & (m["listed_days"] >= 30)
+          & (m["days_to_mat"] > args.min_maturity_days)
+          & (~m["redeem"])
+          & m["premium"].notna() & m["price"].notna())
+    if not args.include_st:
+        ok &= ~m["is_st"]
+    if args.min_mom is not None:
+        ok &= m["mom4"].isna() | (m["mom4"] >= args.min_mom)
+    # avoid bonds whose last trading day is within ~10 trading days
+    lt = m["last_trade"]
+    ok &= lt.isna() | ((lt - pd.Timestamp(asof)).dt.days > 14)
 
-    d = args.date or dates[-1]
-    elig = select(d)
-    target = elig.head(args.n)
-    # previous week's holdings = same rules applied to the previous snapshot
-    prev_date = dates[dates.index(d) - 1] if d in dates and dates.index(d) > 0 else None
-    prev = set(select(prev_date).head(args.n)["ts_code"]) if prev_date else set()
-    target_codes = list(target["ts_code"])
-    buys = [x for x in target_codes if x not in prev]
-    sells = [x for x in prev if x not in target_codes]
-    names = b.set_index("ts_code")["bond_short_name"].to_dict()
+    cand = m[ok].copy()
+    cand["score"] = cand["price"] + cand["premium"] + cand["issue_size"]
+    cand = cand.sort_values("score")
+    target = cand.head(args.n).copy()
 
-    print(f"\n信号日期: {d}   持有数量: {args.n}   合格标的: {len(elig)}")
-    print(f"{'#':>3} {'代码':<11}{'名称':<8}{'价格':>7}{'溢价率':>8}{'规模(亿)':>9}{'4周动量':>9}{'得分':>8}")
-    for i, r in enumerate(target.itertuples(), 1):
-        print(f"{i:>3} {r.ts_code:<11}{r.bond_short_name:<8}{r.close:>7.2f}{r.premium:>7.1f}%"
-              f"{r.issue_size:>9.2f}{r.mom4*100:>8.1f}%{r.score:>8.1f}")
+    # snapshot + signal history (for next week's buy/sell diff)
+    snap_path = os.path.join(OUTDIR, "akshare_snapshot_%s.csv" % asof)
+    m.drop(columns=["asof"]).to_csv(snap_path, index=False, encoding="utf-8-sig")
+    prev_path = os.path.join(OUTDIR, "last_signal_akshare.json")
+    prev = []
+    if os.path.exists(prev_path):
+        try:
+            prev = json.load(open(prev_path)).get("codes", [])
+        except Exception:
+            prev = []
+    codes = list(target["code"])
+    buys = [c for c in codes if c not in prev]
+    sells = [c for c in prev if c not in codes]
 
-    print(f"\n本周买入 ({len(buys)}): ", "、".join(f"{names.get(x,x)}({x})" for x in buys) or "无")
-    print(f"本周卖出 ({len(sells)}): ", "、".join(f"{names.get(x,x)}({x})" for x in sells) or "无")
-    w = 1.0 / len(target)
-    print(f"\n等权仓位: 每只 {w*100:.1f}%")
-    print("执行: 周五收盘前按清单调仓；成交价偏离目标价 1% 以上可放弃该券。")
+    print("\n数据源: akshare（东财列表 + 集思录强赎/到期 + 新浪日线动量）")
+    print("信号日期: %s（实时快照）   动量截至: %s   持有数量: %d   合格标的: %d"
+          % (asof, m.attrs.get("momentum_asof", "-"), args.n, len(cand)))
+    print("%3s %-8s%-9s%-8s%8s%9s%10s%9s%9s" % ("#", "代码", "转债", "正股", "价格", "溢价率", "规模(亿)", "4周动量", "得分"))
+    show = cand if args.all else target
+    for i, r in enumerate(show.itertuples(), 1):
+        mom = "—" if pd.isna(r.mom4) else "%.1f%%" % (r.mom4 * 100)
+        print("%3d %-8s%-9s%-8s%8.2f%8.1f%%%10.2f%10s%9.1f"
+              % (i, r.code, getattr(r, "债券简称", ""), getattr(r, "stk", ""), r.price,
+                 r.premium, r.issue_size, mom, r.score))
+    names = dict(zip(m["code"], m["债券简称"]))
+    print("\n本周买入 (%d): %s" % (len(buys), "、".join("%s(%s)" % (names.get(c, c), c) for c in buys) or "无"))
+    print("本周卖出 (%d): %s" % (len(sells), "、".join("%s(%s)" % (names.get(c, c), c) for c in sells) or "无"))
+    print("\n等权仓位: 每只 %.1f%%" % (100.0 / max(1, len(target))))
+
+    json.dump(dict(asof=asof, n=args.n, codes=codes,
+                   names={c: names.get(c, c) for c in codes},
+                   weights={c: 1.0 / len(codes) for c in codes} if codes else {}),
+              open(prev_path, "w"), ensure_ascii=False, indent=1)
+    print("saved", prev_path, "snapshot", snap_path)
+
 
 if __name__ == "__main__":
     main()

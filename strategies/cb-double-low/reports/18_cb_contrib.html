@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>5 只组合：收益贡献拆解</title><style>
+body{font-family:-apple-system,"Segoe UI","Noto Sans CJK SC",Arial,sans-serif;background:#f4f6f8;color:#22303c;margin:0}
+.wrap{max-width:1150px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:25px;margin:0 0 6px} h2{font-size:18px;margin:32px 0 10px;border-left:4px solid #c0392b;padding-left:10px}
+.sub{color:#5d6d7e;font-size:13px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.kpi .v{font-size:22px;font-weight:700} .kpi .l{font-size:12px;color:#7b8a99;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+th,td{padding:6px 8px;border-bottom:1px solid #e6ebef;text-align:right}
+th{background:#eef3f8;font-weight:600} td:first-child,th:first-child{text-align:left}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td.pos{color:#1e8449} td.neg{color:#c0392b}
+ul{line-height:1.8;font-size:13.5px} p{font-size:13.5px;line-height:1.75}
+.foot{color:#93a1ad;font-size:11.5px;margin-top:36px;border-top:1px solid #dfe6ec;padding-top:12px}
+.scroll{max-height:560px;overflow:auto}
+</style></head><body><div class="wrap">
+<h1>5 只组合：这些券到底贡献了多少收益</h1>
+<div class="sub">20180105～20261204 · 每只权重 20% · 单边成本 0.1% · 贡献 = Σ(20% × 持有期周收益)，为算术分解，与复利净值略有差异</div>
+
+<div class="kpis">
+<div class="kpi"><div class="v" style="color:#c0392b">30.8%</div><div class="l">年化（5 只）</div><div class="s">总收益 800%</div></div>
+<div class="kpi"><div class="v">-18.3%</div><div class="l">最大回撤</div><div class="s">Sharpe 1.34</div></div>
+<div class="kpi"><div class="v">149</div><div class="l">8 年共买过多少只券</div><div class="s">平均每只持有 14.1 周</div></div>
+<div class="kpi"><div class="v">通光转债</div><div class="l">贡献最大单券</div><div class="s">+16.7%，持有 5 周</div></div>
+</div>
+
+<h2>1. 每年的收益，以及“留存”和“新进”各贡献多少</h2>
+<div class="card" style="overflow:auto"><table><thead><tr>
+<th>年份</th><th>组合年收益</th><th>留存券平均周收益</th><th>新进券平均周收益</th><th>组合平均周收益</th><th>留存/新进 次数</th></tr></thead>
+<tbody><tr><td>2018</td><td class='neg'>-11.9%</td><td>-0.16%</td><td>0.20%</td><td>-0.23%</td><td>180 / 32</td></tr><tr><td>2019</td><td class='pos'>+54.9%</td><td>0.91%</td><td>1.47%</td><td>1.06%</td><td>163 / 67</td></tr><tr><td>2020</td><td class='pos'>+57.3%</td><td>0.53%</td><td>1.60%</td><td>1.10%</td><td>123 / 112</td></tr><tr><td>2021</td><td class='pos'>+61.0%</td><td>1.13%</td><td>1.16%</td><td>1.17%</td><td>153 / 97</td></tr><tr><td>2022</td><td class='pos'>+17.1%</td><td>0.21%</td><td>0.99%</td><td>0.33%</td><td>166 / 79</td></tr><tr><td>2023</td><td class='pos'>+3.1%</td><td>0.18%</td><td>-0.28%</td><td>0.06%</td><td>171 / 69</td></tr><tr><td>2024</td><td class='pos'>+24.4%</td><td>0.35%</td><td>0.87%</td><td>0.47%</td><td>157 / 78</td></tr><tr><td>2025</td><td class='pos'>+76.1%</td><td>2.00%</td><td>0.43%</td><td>1.46%</td><td>156 / 84</td></tr><tr><td>2026</td><td class='neg'>-1.4%</td><td>-0.17%</td><td>0.31%</td><td>-0.03%</td><td>126 / 84</td></tr></tbody></table>
+<p style="color:#7b8a97;font-size:12px;margin:8px 0 0">留存 = 上周也在组合里的券；新进 = 本周新买入的券。按当周实际权重加权。组合年收益为复利口径，周收益为算术平均。</p></div>
+
+<h2>2. 贡献最大的 20 只</h2>
+<div class="card scroll"><table><thead><tr><th>#</th><th>转债</th><th>代码</th><th>持有周数</th><th>出现年数</th><th>累计贡献</th><th>持有期平均周收益</th></tr></thead>
+<tbody><tr><td>1</td><td>通光转债</td><td>123034.SZ</td><td>5</td><td>1</td><td class='pos'>+16.7%</td><td class='pos'>+3.34%</td></tr><tr><td>2</td><td>冠中转债</td><td>123207.SZ</td><td>64</td><td>2</td><td class='pos'>+15.7%</td><td class='pos'>+0.25%</td></tr><tr><td>3</td><td>博汇转债</td><td>123156.SZ</td><td>25</td><td>4</td><td class='pos'>+14.6%</td><td class='pos'>+0.59%</td></tr><tr><td>4</td><td>英力转债</td><td>123153.SZ</td><td>1</td><td>1</td><td class='pos'>+11.7%</td><td class='pos'>+11.69%</td></tr><tr><td>5</td><td>华锋转债</td><td>128082.SZ</td><td>24</td><td>3</td><td class='pos'>+10.7%</td><td class='pos'>+0.44%</td></tr><tr><td>6</td><td>凯龙转债</td><td>128052.SZ</td><td>5</td><td>1</td><td class='pos'>+10.4%</td><td class='pos'>+2.09%</td></tr><tr><td>7</td><td>煜邦转债</td><td>118039.SH</td><td>35</td><td>3</td><td class='pos'>+9.7%</td><td class='pos'>+0.28%</td></tr><tr><td>8</td><td>京源转债</td><td>118016.SH</td><td>39</td><td>4</td><td class='pos'>+9.5%</td><td class='pos'>+0.24%</td></tr><tr><td>9</td><td>海波转债</td><td>123080.SZ</td><td>60</td><td>2</td><td class='pos'>+9.2%</td><td class='pos'>+0.15%</td></tr><tr><td>10</td><td>横河转债</td><td>123013.SZ</td><td>23</td><td>2</td><td class='pos'>+9.2%</td><td class='pos'>+0.40%</td></tr><tr><td>11</td><td>中能转债</td><td>123234.SZ</td><td>12</td><td>2</td><td class='pos'>+9.1%</td><td class='pos'>+0.76%</td></tr><tr><td>12</td><td>泰晶转债</td><td>113503.SH</td><td>29</td><td>2</td><td class='pos'>+8.5%</td><td class='pos'>+0.29%</td></tr><tr><td>13</td><td>红墙转债</td><td>127094.SZ</td><td>6</td><td>2</td><td class='pos'>+8.4%</td><td class='pos'>+1.41%</td></tr><tr><td>14</td><td>新莱转债</td><td>123037.SZ</td><td>2</td><td>1</td><td class='pos'>+8.3%</td><td class='pos'>+4.15%</td></tr><tr><td>15</td><td>英联转债</td><td>128079.SZ</td><td>5</td><td>2</td><td class='pos'>+6.4%</td><td class='pos'>+1.29%</td></tr><tr><td>16</td><td>新春转债</td><td>113568.SH</td><td>14</td><td>3</td><td class='pos'>+6.3%</td><td class='pos'>+0.45%</td></tr><tr><td>17</td><td>九洲转2</td><td>123089.SZ</td><td>23</td><td>4</td><td class='pos'>+5.7%</td><td class='pos'>+0.25%</td></tr><tr><td>18</td><td>光华转债</td><td>128051.SZ</td><td>13</td><td>1</td><td class='pos'>+5.7%</td><td class='pos'>+0.43%</td></tr><tr><td>19</td><td>泰福转债</td><td>123160.SZ</td><td>22</td><td>3</td><td class='pos'>+5.6%</td><td class='pos'>+0.25%</td></tr><tr><td>20</td><td>雷迪转债</td><td>123045.SZ</td><td>13</td><td>1</td><td class='pos'>+5.4%</td><td class='pos'>+0.42%</td></tr></tbody></table></div>
+
+<h2>3. 拖累最大的 10 只</h2>
+<div class="card scroll"><table><thead><tr><th>#</th><th>转债</th><th>代码</th><th>持有周数</th><th>出现年数</th><th>累计贡献</th><th>持有期平均周收益</th></tr></thead>
+<tbody><tr><td>1</td><td>百畅转债</td><td>123175.SZ</td><td>8</td><td>1</td><td class='neg'>-4.3%</td><td class='neg'>-0.54%</td></tr><tr><td>2</td><td>丰山转债</td><td>113649.SH</td><td>37</td><td>5</td><td class='neg'>-3.7%</td><td class='neg'>-0.10%</td></tr><tr><td>3</td><td>汇通转债</td><td>113665.SH</td><td>14</td><td>1</td><td class='neg'>-3.2%</td><td class='neg'>-0.23%</td></tr><tr><td>4</td><td>共同转债</td><td>123171.SZ</td><td>24</td><td>1</td><td class='neg'>-3.0%</td><td class='neg'>-0.13%</td></tr><tr><td>5</td><td>海环转债</td><td>113532.SH</td><td>32</td><td>4</td><td class='neg'>-2.7%</td><td class='neg'>-0.08%</td></tr><tr><td>6</td><td>永东转债</td><td>128014.SZ</td><td>34</td><td>1</td><td class='neg'>-2.5%</td><td class='neg'>-0.07%</td></tr><tr><td>7</td><td>全筑转债</td><td>113578.SH</td><td>22</td><td>2</td><td class='neg'>-2.4%</td><td class='neg'>-0.11%</td></tr><tr><td>8</td><td>晓鸣转债</td><td>123189.SZ</td><td>32</td><td>2</td><td class='neg'>-2.4%</td><td class='neg'>-0.07%</td></tr><tr><td>9</td><td>福新转债</td><td>111012.SH</td><td>6</td><td>2</td><td class='neg'>-2.4%</td><td class='neg'>-0.39%</td></tr><tr><td>10</td><td>设研转债</td><td>123130.SZ</td><td>3</td><td>3</td><td class='neg'>-2.3%</td><td class='neg'>-0.78%</td></tr></tbody></table></div>
+
+<h2>4. 跨年常客 vs 短期过客</h2>
+<div class="card"><table><thead><tr><th>分组</th><th>券数</th><th>累计持有周数</th><th>累计贡献</th><th>平均每周贡献</th></tr></thead>
+<tbody><tr><td>跨年常客（≥3 年）</td><td>31</td><td>990</td><td class='pos'>+93.8%</td><td>+0.09%</td></tr><tr><td>短期过客（&lt;3 年）</td><td>118</td><td>1107</td><td class='pos'>+177.6%</td><td class='pos'>+0.16%</td></tr></tbody></table>
+<p style="color:#7b8a97;font-size:12px;margin:8px 0 0">“跨年常客”= 至少 3 年进入过组合；“短期过客”= 只出现过 1–2 年。注意这是按“年”分组，不是按持有期长短。</p></div>
+
+<h2>5. 怎么解读</h2>
+<div class="card"><ul>
+<li><b>收益高度集中在少数券上</b>：贡献前 20 只拿走了大部分收益，其中几只只持有几周（如单周大涨），说明这套策略靠“抓住个别爆发券”而不是均匀赚钱。</li>
+<li><b>绝大多数券的持有期平均周收益都不到 1%</b>：双低的常态是小赚小亏，靠少数大赢家拉高年化。</li>
+<li><b>换手是必要的</b>：多数年份“新进券”的平均周收益高于“留存券”，说明每周换进来的新面孔确实带来了超额；只有 2025 年是留存更好。</li>
+<li><b>拖累券的亏损幅度有限</b>：最差的单券累计贡献约 -4%，说明分散 5 只 + 每周换仓，单券风险被控制住了，没有单只 -20% 的灾难。</li>
+<li><b>贡献是算术分解</b>：每只券贡献相加约等于组合的算术年化，不等于复利净值；看方向不要抠小数点。</li>
+</ul></div>
+
+<div class="foot">脚本：<code>code/contrib.py</code> · 渲染 <code>code/report_contrib.py</code> · 数据 <code>data_summary/contrib.json</code>。仅供研究，不构成投资建议。</div>
+</div></body></html>

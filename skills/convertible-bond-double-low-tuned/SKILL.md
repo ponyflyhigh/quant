@@ -49,8 +49,10 @@ whenToUse: 用户提到可转债、双低、转债轮动、转债选债、转债
 
 ## 工作流
 
-1. 数据：读取 `data/` 缓存（`cb_YYYYMMDD.json` 周度截面、`cb_basic.csv`、`cb_call.csv`、`idx_000832.csv`）；数据源与字段见 `references/data.md`。
-2. 生成信号：`python3 scripts/weekly_signal.py --n 5`（默认已是调优参数，可加 `--max-price/--min-mom/--min-maturity-days`）。
+1. 数据：历史回测读 `data/` 缓存（`cb_YYYYMMDD.json` 周度截面、`cb_basic.csv`、`cb_call.csv`、`idx_000832.csv`）；实时/周度刷新用 akshare（不需要 token），见 `references/data.md`。
+2. 生成信号（默认 akshare 源，不需要 Tushare token）：
+   `python3 scripts/weekly_signal.py --n 5`（默认调优参数，可加 `--max-price/--min-mom/--min-maturity-days`）。
+   原 Tushare 缓存版本保留在 `scripts/weekly_signal_tushare.py`。
 3. 回测/调参：加载周度面板，用 `quantlib.eligible` + 得分排序 + 周频换仓；成本按换手双边计。
 4. 出报告：用内置报表模板（见 `references/results.md` 的表结构）生成自包含 HTML，含年度收益/年内回撤、月度收益矩阵、回撤区间、当前持仓与正股行业。
 
@@ -74,8 +76,9 @@ whenToUse: 用户提到可转债、双低、转债轮动、转债选债、转债
 ## 文件
 
 - `scripts/quantlib.py`：数据加载、universe、过滤、回测引擎、绩效指标。
-- `scripts/weekly_signal.py`：生成当前持仓与买卖清单。
+- `scripts/weekly_signal.py`：生成当前持仓与买卖清单（akshare：东财列表 + 集思录强赎/到期 + 新浪日线动量）。
+- `scripts/weekly_signal_tushare.py`：原 Tushare 缓存版本（保留用于复现；代理 token 已失效）。
 - `scripts/audit_data.py`：数据质量核查。
 - `references/strategy-spec.md`：完整规则、参数、结果表、变体对比。
-- `references/data.md`：数据字段、来源、token、单位陷阱。
+- `references/data.md`：数据字段、来源（akshare / Tushare）、等价性对比、单位陷阱。
 - `references/results.md`：年度/月度/回撤/持仓只数/调仓频率结果表。

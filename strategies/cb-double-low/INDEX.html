@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>Convertible Bond Quant Package</title>
+<style>body{font-family:system-ui,"Noto Sans CJK SC",sans-serif;max-width:900px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1b2430}
+h1{font-size:24px} table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #e3e7ec;text-align:left} th{color:#6b7785;font-size:12.5px}
+a{color:#c0392b;text-decoration:none} code{background:#f2f4f7;padding:1px 5px;border-radius:4px}
+.note{color:#6b7785;font-size:13px}</style></head><body>
+<h1>可转债量化研究包</h1>
+<p class="note">生成时间 2026-12-09 16:10 ｜ 数据区间 2018-01 — 2026-12 ｜ 数据源 Tushare Pro 代理 + 东方财富 / 新浪（akshare）</p>
+<table><thead><tr><th>报告文件</th><th>说明</th></tr></thead><tbody><tr><td><a href='reports/01_double_low_full_report.html'>01_double_low_full_report.html</a></td><td>可转债双低策略回测报告.html</td></tr><tr><td><a href='reports/02_portfolio_menu.html'>02_portfolio_menu.html</a></td><td>策略组合菜单与推荐.html</td></tr><tr><td><a href='reports/03_strategy_standard.html'>03_strategy_standard.html</a></td><td>策略标准说明书.html</td></tr><tr><td><a href='reports/04_weekly_playbook.html'>04_weekly_playbook.html</a></td><td>策略操作手册_双低轮动.html</td></tr><tr><td><a href='reports/05_timing_friday_vs_wednesday.html'>05_timing_friday_vs_wednesday.html</a></td><td>调仓时点对比_周五vs周三.html</td></tr><tr><td><a href='reports/06_recent_rebalance_changes.html'>06_recent_rebalance_changes.html</a></td><td>近期调仓变化.html</td></tr><tr><td><a href='reports/07_small_portfolio_5_10.html'>07_small_portfolio_5_10.html</a></td><td>少量持仓优化_5只与10只.html</td></tr><tr><td><a href='reports/08_premium_30_100_backtest.html'>08_premium_30_100_backtest.html</a></td><td>溢价率30-100_回测.html</td></tr><tr><td><a href='reports/09_premium_50_100_backtest.html'>09_premium_50_100_backtest.html</a></td><td>溢价率50-100_回测.html</td></tr><tr><td><a href='reports/10_jisilu_watchlist_review.html'>10_jisilu_watchlist_review.html</a></td><td>jisilu_watchlist_review.html</td></tr><tr><td><a href='reports/11_strategy_overlap.html'>11_strategy_overlap.html</a></td><td>strategy_overlap_analysis.html</td></tr><tr><td><a href='reports/12_strategy_lab.html'>12_strategy_lab.html</a></td><td>策略实验室：26+ 变体横向对比.html</td></tr><tr><td><a href='reports/14_cb_tuning.html'>14_cb_tuning.html</a></td><td>策略调优：参数敏感性与稳健性.html</td></tr><tr><td><a href='reports/15_cb_jq_ideas.html'>15_cb_jq_ideas.html</a></td><td>聚宽精选可转债策略挖掘.html</td></tr><tr><td><a href='reports/16_cb_top5.html'>16_cb_top5.html</a></td><td>双低策略·每期持有5只.html</td></tr><tr><td><a href='reports/17_cb_holdings_history.html'>17_cb_holdings_history.html</a></td><td>5只组合历年持仓与重合分析.html</td></tr><tr><td><a href='reports/18_cb_contrib.html'>18_cb_contrib.html</a></td><td>5只组合收益贡献拆解.html</td></tr><tr><td><a href='reports/19_cb_data_audit.html'>19_cb_data_audit.html</a></td><td>可转债数据核查 + 选债/调仓标准.html</td></tr><tr><td><a href='reports/20_cb_report.html'>20_cb_report.html</a></td><td>可转债双低策略：规则与回测数据（汇报版）.html</td></tr><tr><td><a href='../skills/convertible-bond-double-low-tuned/SKILL.md'>../skills/convertible-bond-double-low-tuned</a></td><td>调优版 skill（独立技能库）.md</td></tr></tbody></table>
+<h2>Skill</h2>
+<p><code>skill/convertible-bond-double-low/</code> — 把整套策略封装成可复用的 agent skill：
+SKILL.md（触发条件、规则、工作流、校验清单）、references（策略参数/数据源）、scripts（回测与周频信号）。</p>
+<h2>数据</h2>
+<p><code>data/</code> 内含回测所用的全部原始缓存（约 390MB，压缩后见包大小）：428 个周度截面、
+1130 只券的日频数据、2015–2017 东财补充数据、转债基础信息与强赎公告。字段说明见 <code>DATA_README.md</code>。</p>
+<h2>目录结构</h2>
+<pre>code/           策略与回测脚本
+reports/        全部 HTML 报告（图表已内嵌，双击即可打开）
+skill/          convertible-bond-double-low 技能包
+data/           原始行情缓存（约 390MB）
+data_summary/   回测结果 JSON 与市场统计 CSV
+requirements.txt</pre>
+<h2>注意</h2>
+<p class="note">原始行情数据（约 390MB）未打包。Tushare 代理 token 已失效，重新下载需替换 token；2015–2017 数据来自东方财富接口。</p>
+</body></html>
