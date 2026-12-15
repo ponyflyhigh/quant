@@ -151,11 +151,60 @@ def main():
     print("本周卖出 (%d): %s" % (len(sells), "、".join("%s(%s)" % (names.get(c, c), c) for c in sells) or "无"))
     print("\n等权仓位: 每只 %.1f%%" % (100.0 / max(1, len(target))))
 
-    json.dump(dict(asof=asof, n=args.n, codes=codes,
+    json.dump(dict(asof=asof, n=args.n, codes=codes, buys=buys, sells=sells,
                    names={c: names.get(c, c) for c in codes},
                    weights={c: 1.0 / len(codes) for c in codes} if codes else {}),
               open(prev_path, "w"), ensure_ascii=False, indent=1)
+
+    # ---------- markdown + HTML list ----------
+    rows = cand.head(max(args.n, 10))
+    md = ["# 可转债双低周度信号（akshare）", "",
+          "信号日期：%s（实时快照）  动量截至：%s  持仓：%d 只" %
+          (asof, m.attrs.get("momentum_asof", "-"), args.n), "",
+          "| # | 代码 | 转债 | 正股 | 价格 | 溢价率 | 规模(亿) | 4周动量 | 得分 |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    hrows = ""
+    for i, r in enumerate(rows.itertuples(), 1):
+        mom = "—" if pd.isna(r.mom4) else "%.1f%%" % (r.mom4 * 100)
+        hl = ' class="hl"' if i <= args.n else ""
+        md.append("| %d | %s | %s | %s | %.2f | %.1f%% | %.2f | %s | %.1f |"
+                  % (i, r.code, getattr(r, "债券简称", ""), getattr(r, "stk", ""), r.price,
+                     r.premium, r.issue_size, mom, r.score))
+        hrows += ("<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%.2f</td>"
+                  "<td>%.1f%%</td><td>%.2f</td><td>%s</td><td>%.1f</td></tr>"
+                  % (hl, i, r.code, getattr(r, "债券简称", ""), getattr(r, "stk", ""),
+                     r.price, r.premium, r.issue_size, mom, r.score))
+    md += ["", "本周买入：%s" % ("、".join("%s(%s)" % (names.get(c, c), c) for c in buys) or "无"),
+           "本周卖出：%s" % ("、".join("%s(%s)" % (names.get(c, c), c) for c in sells) or "无"),
+           "", "等权：每只 %.1f%%" % (100.0 / max(1, len(codes))),
+           "", "数据源：akshare（东财列表 + 集思录强赎/到期 + 新浪日线动量）。仅供研究，不构成投资建议。"]
+    md_path = os.path.join(OUTDIR, "signal_%s.md" % asof)
+    open(md_path, "w", encoding="utf-8").write("\n".join(md) + "\n")
+    html = f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>可转债双低周度信号</title><style>
+body{{font-family:-apple-system,"Segoe UI","Noto Sans CJK SC",Arial,sans-serif;background:#f4f6f8;color:#22303c;margin:0}}
+.wrap{{max-width:1000px;margin:0 auto;padding:26px 20px 50px}}
+h1{{font-size:22px;margin:0 0 6px}}.sub{{color:#5d6d7e;font-size:13px}}
+.card{{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:16px;margin-top:14px}}
+table{{border-collapse:collapse;width:100%;font-size:13px}}
+th,td{{padding:6px 8px;border-bottom:1px solid #e6ebef;text-align:right}}
+th{{background:#eef3f8;font-weight:600}}td:first-child,th:first-child{{text-align:left}}
+tr.hl{{background:#fff7e6;font-weight:600}}ul{{line-height:1.8;font-size:13.5px}}
+</style></head><body><div class="wrap">
+<h1>可转债双低策略 · 周度信号</h1>
+<div class="sub">信号日期 {asof}（实时快照） · 动量截至 {m.attrs.get("momentum_asof", "-")} · 持仓 {args.n} 只 · 数据源 akshare</div>
+<div class="card"><table><thead><tr><th>#</th><th>代码</th><th>转债</th><th>正股</th><th>价格</th>
+<th>溢价率</th><th>规模(亿)</th><th>4周动量</th><th>得分</th></tr></thead><tbody>{hrows}</tbody></table>
+<p style="color:#7b8a97;font-size:12px;margin:8px 0 0">高亮行为本期持有（前 {args.n} 只，等权）。其余为后备候选。</p></div>
+<div class="card"><ul><li><b>本周买入</b>：{"、".join(names.get(c, c) for c in buys) or "无"}</li><li><b>本周卖出</b>：{"、".join(names.get(c, c) for c in sells) or "无"}</li>
+<li><b>规则</b>：双低得分 = 价格 + 溢价率 + 规模；价格≤140、规模 0.3–5 亿、剩余期限&gt;1 年、4 周动量≥-10%、剔除 ST 与已公告强赎；每周五收盘调仓，5 只等权。</li></ul></div>
+<div class="card"><span style="color:#7b8a97;font-size:12px">仅供研究，不构成投资建议。</span></div>
+</div></body></html>"""
+    hp = os.path.join(os.path.dirname(HERE), "reports", "signal_latest.html")
+    open(hp, "w", encoding="utf-8").write(html)
     print("saved", prev_path, "snapshot", snap_path)
+    print("saved", md_path)
+    print("saved", hp)
 
 
 if __name__ == "__main__":

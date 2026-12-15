@@ -53,6 +53,8 @@ whenToUse: 用户提到可转债、双低、转债轮动、转债选债、转债
 2. 生成信号（默认 akshare 源，不需要 Tushare token）：
    `python3 scripts/weekly_signal.py --n 5`（默认调优参数，可加 `--max-price/--min-mom/--min-maturity-days`）。
    原 Tushare 缓存版本保留在 `scripts/weekly_signal_tushare.py`。
+   一键周度运行：`bash scripts/run_weekly_akshare.sh`（生成 md + reports/signal_latest.html）。
+   定时任务：每周五 14:50（Asia/Shanghai）自动运行并推送 5 只名单。
 3. 回测/调参：加载周度面板，用 `quantlib.eligible` + 得分排序 + 周频换仓；成本按换手双边计。
 4. 出报告：用内置报表模板（见 `references/results.md` 的表结构）生成自包含 HTML，含年度收益/年内回撤、月度收益矩阵、回撤区间、当前持仓与正股行业。
 
