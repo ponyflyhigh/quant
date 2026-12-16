@@ -41,7 +41,7 @@ whenToUse: 用户提到可转债、双低、转债轮动、转债选债、转债
 
 ## 调仓规则
 
-- 每周五收盘调仓（实盘 14:50 算信号，14:50–14:57 成交）
+- 每周五收盘调仓（实盘 14:00 算信号，14:00–14:15 成交，留足挂单时间）
 - 5 只等权，各 20%
 - 掉出前 5 卖、新进前 5 买，排名不变不动
 - 无缓冲、无止损止盈（实测均降低收益）
@@ -54,7 +54,7 @@ whenToUse: 用户提到可转债、双低、转债轮动、转债选债、转债
    `python3 scripts/weekly_signal.py --n 5`（默认调优参数，可加 `--max-price/--min-mom/--min-maturity-days`）。
    原 Tushare 缓存版本保留在 `scripts/weekly_signal_tushare.py`。
    一键周度运行：`bash scripts/run_weekly_akshare.sh`（生成 md + reports/signal_latest.html）。
-   定时任务：每周五 14:50（Asia/Shanghai）自动运行并推送 5 只名单。
+   定时任务：每周五 14:00（Asia/Shanghai）自动运行并推送 5 只名单。
 3. 回测/调参：加载周度面板，用 `quantlib.eligible` + 得分排序 + 周频换仓；成本按换手双边计。
 4. 出报告：用内置报表模板（见 `references/results.md` 的表结构）生成自包含 HTML，含年度收益/年内回撤、月度收益矩阵、回撤区间、当前持仓与正股行业。
 
